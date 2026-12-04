@@ -1,9 +1,14 @@
 -- Création de la base
-CREATE DATABASE IF NOT EXISTS social_network;
+CREATE DATABASE IF NOT EXISTS social_network
+    DEFAULT CHARACTER SET utf8mb4;
 USE social_network;
 
--- Table users
+-- Suppression dans l'ordre inverse des dépendances
+DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS posts;
 DROP TABLE IF EXISTS users;
+
+-- Table users
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
@@ -13,25 +18,26 @@ CREATE TABLE users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Table posts
-DROP TABLE IF EXISTS posts;
 CREATE TABLE posts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     content TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    INDEX idx_posts_user (user_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Table comments
-DROP TABLE IF EXISTS comments;social_networkcomments
 CREATE TABLE comments (
     id INT AUTO_INCREMENT PRIMARY KEY,
     post_id INT NOT NULL,
     user_id INT NOT NULL,
     content TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (post_id) REFERENCES posts(id),
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    INDEX idx_comments_post (post_id),
+    INDEX idx_comments_user (user_id),
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Données de test
@@ -60,7 +66,6 @@ INSERT INTO posts (user_id, content) VALUES
 (4, 'Nouvelle acquisition tech'),
 (5, 'Réflexion sur l''IA');
 
-
 INSERT INTO comments (post_id, user_id, content) VALUES
 (1, 2, 'Salut Alice !'),
 (1, 3, 'Bienvenue sur le réseau'),
@@ -81,8 +86,3 @@ INSERT INTO comments (post_id, user_id, content) VALUES
 (2, 1, 'Continue comme ça !'),
 (7, 5, 'Testé et approuvé'),
 (9, 2, 'J''hésite à acheter le même');
-
--- Index pour les performances
-CREATE INDEX idx_posts_user ON posts(user_id);
-CREATE INDEX idx_comments_post ON comments(post_id);
-CREATE INDEX idx_comments_user ON comments(user_id);
