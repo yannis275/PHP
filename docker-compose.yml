@@ -12,7 +12,7 @@ services:
       - backend
 
   apache-php-dev:
-    image: php-apache-composer-dev-env
+    image: php-apache-dev-env:latest
     ports:
       - "8080:80"
     volumes:
