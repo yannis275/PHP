@@ -2,8 +2,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/Praticien.php';
-
+namespace Chapeaudent\Domain;
 
 class Cabinet
 {

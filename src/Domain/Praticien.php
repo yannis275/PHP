@@ -1,13 +1,21 @@
 <?php
 
 declare(strict_types=1);
-class Praticien
+
+namespace Chapeaudent\Domain;
+
+class Praticien extends Employe
 {
     public function __construct(
-        public string $nom,
-        public string $specialite,
-    ) {}
+         string $nom,
+         string $prenom,
+         string $email,
+         private string $specialite,
+    ) {
+        parent::__construct($nom, $prenom, $email);
+    }
+    public function prescrire (string $medicament): void {
+        echo "Dr {$this->nom} prescrit {$medicament}. \n";
+    }
 }
 
-$lambert = new Praticien("Lambert", "Orthodontie");
-$petit   = new Praticien("Petit", "Parodontie");

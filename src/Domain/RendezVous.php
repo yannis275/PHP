@@ -1,27 +1,60 @@
 <?php
 
 declare(strict_types=1);
-require_once __DIR__ . '/Patient.php';
-require_once __DIR__ . '/Praticien.php';
-require_once __DIR__ . '/Cabinet.php';
+
+namespace Chapeaudent\Domain;
 
 class RendezVous
 {
     public function __construct(
-        public string $date,
-        public int $duree,
-        public Patient $patient,
+        private \DateTimeImmutable $debut,
+        private int $dureeMinutes,
+        private Patient $patient,
         public Praticien $praticien,
 
-    ) {}
+    ) {
+        if ($dureeMinutes < 15 || $dureeMinutes > 240) {
+            throw new \InvalidArgumentException("La durée doit être comprise entre 15 et 240 minutes");
+        }
+        $maintenant = new \DateTimeImmutable();
+        if ($this->debut < $maintenant) {
+            throw new \InvalidArgumentException("Un rendez-vous ne peut pas être dans le passé");
+        }
+    }
+
+    public function getDebut(): \DateTimeImmutable
+    {
+        return $this->debut;
+    }
+
+    public function toHTML(): string
+    {
+        return "<div><span>{$this->debut->format('d/m/Y H:i')}</span><p>{$this->patient->getNomComplet()} avec <strong>{$this->praticien->getNom()}</strong></strong><p></div>";
+    }
+
+    private bool $confirme = false;
+    public function confirmer(): void
+    {
+        $this->confirme = true;
+    }
+
+    public function reporter(string $nouvelleDateHeure): void
+    {
+        if (!$this->confirme) {
+            throw new \LogicException("Impossible de reporter un rendez-vous non confirmé.");
+        }
+        $nouvelleDate = new \DateTimeImmutable($nouvelleDateHeure);
+        $maintenant = new \DateTimeImmutable();
+        if ($nouvelleDate < $maintenant) {
+            throw new \InvalidArgumentException("La nouvelle date ne peut pas être dans le passé");
+        }
+        $this->debut = $nouvelleDate;
+    }
+
+    public function chevauche(RendezVous $autre): bool
+    {
+        $fin = $this->debut->modify("+{$this->dureeMinutes} minutes");
+        $finAutre = $autre->debut->modify("+{$autre->dureeMinutes} minutes");
+        return $this->debut < $finAutre && $autre->debut < $fin;
+    }
 }
-
-$rdv1 = new RendezVous("2026-05-20 10:30", 30, $alice, $lambert);
-$rdv2 = new RendezVous("2026-05-21 14:00", 45, $bob, $petit);
-$rdv3 = new RendezVous("2026-05-22 09:00", 30, $lea, $lambert);
-$rdv4 = new RendezVous("2026-05-23 11:00", 60, $alice, $petit);
-
-echo "[" . $rdv1->date . "] " . $rdv1->patient->prenom . " " . $rdv1->patient->nom . " avec Dr " . $rdv1->praticien->nom . "<br>";
-echo "[" . $rdv2->date . "] " . $rdv2->patient->prenom . " " . $rdv2->patient->nom . " avec Dr " . $rdv2->praticien->nom . "<br>";
-echo "[" . $rdv3->date . "] " . $rdv3->patient->prenom . " " . $rdv3->patient->nom . " avec Dr " . $rdv3->praticien->nom . "<br>";
-echo "[" . $rdv4->date . "] " . $rdv4->patient->prenom . " " . $rdv4->patient->nom . " avec Dr " . $rdv4->praticien->nom . "<br>";
