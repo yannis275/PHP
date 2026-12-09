@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Chapeaudent\Domain;
+namespace Chapeaudent\Logger;
 
-class FichierLogger extends EvenementLogger
+class ConsoleLogger extends EvenementLogger
 {
     public function log(string $message): void
     {

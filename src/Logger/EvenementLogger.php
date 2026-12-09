@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chapeaudent\Domain;
+namespace Chapeaudent\Logger;
 
 abstract class EvenementLogger
 {

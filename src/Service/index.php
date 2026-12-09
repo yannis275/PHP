@@ -1,6 +1,7 @@
 <?php
 
-require_once "../vendor/autoload.php";
+require_once "../../vendor/autoload.php";
+require_once __DIR__ .  "/../Facturation/Fonctions.php";
 
 use Chapeaudent\Domain\Patient;
 use Chapeaudent\Domain\RendezVous;
@@ -11,19 +12,26 @@ use Chapeaudent\Domain\Employe;
 use Chapeaudent\Domain\PatientTarif;
 use Chapeaudent\Domain\PatientCMU;
 use Chapeaudent\Domain\PatientPremium;
-use Chapeaudent\Domain\Equipement;
 use Chapeaudent\Domain\Fauteuil;
 use Chapeaudent\Domain\Radiographie;
 use Chapeaudent\Domain\Ordinateur;
-use Chapeaudent\Domain\EvenementLogger;
-use Chapeaudent\Notification\Notifications;
-use Chapeaudent\Domain\FichierLogger;
-use Chapeaudent\Domain\ConsoleLogger;
-use Chapeaudent\Domain\SyslogLogger;
+
+
+use Chapeaudent\Logger\FichierLogger;
+use Chapeaudent\Logger\ConsoleLogger;
+use Chapeaudent\Logger\SyslogLogger;
+
 
 use Chapeaudent\Notification\EmailNotification;
 use Chapeaudent\Notification\SmsNotification;
 use Chapeaudent\Notification\PushNotification;
+
+use Chapeaudent\Facturation\Consultation;
+use Chapeaudent\Facturation\Detartrage;
+use Chapeaudent\Facturation\SoinCarie;
+use Chapeaudent\Facturation\Couronne;
+use function Chapeaudent\Facturation\totalFacture;
+
 
 function notifierTous(array $canaux, string $msg): void
 {
@@ -97,6 +105,13 @@ echo "<h2>Notifications multicanales</h2>";
 notifierTous($canaux, "RDV confirmé");
 
 
+$actes = [
+    new Consultation(),
+    new Detartrage(),
+    new SoinCarie(35.00),
+    new Couronne()
+];
+
 $rdvs = [
     new RendezVous(new \DateTimeImmutable("2026-12-20 10:30"), 30, $alice, $lambert),
     new RendezVous(new \DateTimeImmutable("2026-12-22 14:00"), 45, $bob, $petit),
@@ -155,6 +170,9 @@ $rdvs[0]->reporter("2026-12-15 14:30");
     foreach ($loggers as $logger) {
         $logger->log("Un rendez-vous à été créé");
     }
+
+    echo "<h2>Facturation ChapeauDent</h2>";
+    echo "Total de la facture : " . totalFacture($actes) . " €";
     ?>
 </body>
 

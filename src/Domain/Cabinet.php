@@ -25,7 +25,7 @@ class Cabinet
     {
         $resultat = [];
         foreach ($this->listePraticiens as $praticien) {
-            if ($praticien->specialite === $specialite) {
+            if ($praticien->getSpecialite() === $specialite) {
                 $resultat[] = $praticien;
             }
         }
@@ -33,10 +33,3 @@ class Cabinet
     }
 }
 
-$cabinet = new Cabinet("Cabinet ChapeauDent", "Rouen", []);
-$cabinet->ajouterPraticien($lambert);
-$cabinet->ajouterPraticien($petit);
-
-echo $cabinet->nombrePraticiens();
-echo "<br>";
-var_dump($cabinet->praticienParSpecialite("Dentaire"));
