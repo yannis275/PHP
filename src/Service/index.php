@@ -3,33 +3,14 @@
 require_once "../../vendor/autoload.php";
 require_once __DIR__ .  "/../Facturation/Fonctions.php";
 
-use Chapeaudent\Domain\Patient;
-use Chapeaudent\Domain\RendezVous;
-use Chapeaudent\Domain\Praticien;
-use Chapeaudent\Domain\Secretaire;
-use Chapeaudent\Domain\AssistanteDentaire;
-use Chapeaudent\Domain\Employe;
-use Chapeaudent\Domain\PatientTarif;
-use Chapeaudent\Domain\PatientCMU;
-use Chapeaudent\Domain\PatientPremium;
-use Chapeaudent\Domain\Fauteuil;
-use Chapeaudent\Domain\Radiographie;
-use Chapeaudent\Domain\Ordinateur;
+use Chapeaudent\Domain\{Patient, RendezVous, Praticien, Secretaire, AssistanteDentaire, 
+Employe, PatientTarif, PatientCMU, PatientPremium, Fauteuil, Radiographie, Ordinateur};
 
+use Chapeaudent\Logger\{FichierLogger, ConsoleLogger, SyslogLogger};
 
-use Chapeaudent\Logger\FichierLogger;
-use Chapeaudent\Logger\ConsoleLogger;
-use Chapeaudent\Logger\SyslogLogger;
+use Chapeaudent\Notification\{EmailNotification, SmsNotification, PushNotification};
 
-
-use Chapeaudent\Notification\EmailNotification;
-use Chapeaudent\Notification\SmsNotification;
-use Chapeaudent\Notification\PushNotification;
-
-use Chapeaudent\Facturation\Consultation;
-use Chapeaudent\Facturation\Detartrage;
-use Chapeaudent\Facturation\SoinCarie;
-use Chapeaudent\Facturation\Couronne;
+use Chapeaudent\Facturation\{Consultation, Detartrage, SoinCarie, Couronne};
 use function Chapeaudent\Facturation\totalFacture;
 
 

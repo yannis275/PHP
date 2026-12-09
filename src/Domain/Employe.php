@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Chapeaudent\Domain;
 
+use Chapeaudent\Contract\SoftDeletable;
+
 class Employe
 {
+    use SoftDeletable;
     public function __construct(
         protected string $nom,
         protected string $prenom,

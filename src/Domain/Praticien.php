@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Chapeaudent\Domain;
 
-class Praticien extends Employe
+use Chapeaudent\Contract\Authentificatable;
+use Chapeaudent\Contract\Prescripteur;
+use Chapeaudent\Contract\SoftDeletable;
+
+class Praticien extends Employe implements Authentificatable, Prescripteur
 {
+    use SoftDeletable;
     public function __construct(
         string $nom,
         string $prenom,
@@ -18,8 +23,15 @@ class Praticien extends Employe
     {
         return $this->specialite;
     }
-    public function prescrire(string $medicament): void
+    public function getCredentials(): array
     {
-        echo "Dr {$this->nom} prescrit {$medicament}. \n";
+        return [
+            'email' => $this->email,
+        ];
+    }
+
+    public function prescrire(string $medicament): Ordonnance
+    {
+        return new Ordonnance($this, $medicament);
     }
 }
