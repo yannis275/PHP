@@ -1,15 +1,18 @@
 <?php
+
 declare(strict_types=1);
 $pdo = new PDO(
-'mysql:host=mariadb-dev;dbname=annuaire;charset=utf8mb4',
-'app',
-'secret',
-[PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    'mysql:host=mariadb-dev;dbname=main-database;charset=utf8mb4',
+    'contacts_user',
+    'SecurePass2024!',
+    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
 );
-$statement = $pdo->query('SELECT id, name, email FROM contacts ');
+$statement = $pdo->query('SELECT id, nom, email FROM contacts ');
 $contacts = $statement->fetchAll(PDO::FETCH_ASSOC);
+header('Content-Type: text/csv; charset=utf-8');
+header('Content-Disposition: attachment; filename="contacts.csv"');
 $output = fopen('php://output', 'w');
-fputcsv($output,['id', 'name', 'email']);
+fputcsv($output, ['id', 'nom', 'email']);
 
 foreach ($contacts as $row) {
     fputcsv($output, $row);

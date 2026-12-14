@@ -13,7 +13,7 @@ final class ContactDao
     public function findById(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, name, email FROM contacts WHERE id = :id'
+            'SELECT id, nom, prenom, email FROM contacts WHERE id = :id'
         );
         $statement->execute(['id' => $id]);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
@@ -21,24 +21,24 @@ final class ContactDao
     }
     public function findAll(): array
     {
-        $statement = $this->pdo->query('SELECT id, name, email FROM contacts ORDER BY name');
+        $statement = $this->pdo->query('SELECT id, nom, prenom, email FROM contacts ORDER BY nom');
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
-    public function create(string $name, string $email): int
+    public function create(string $name, string $prenom,  string $email): int
     {
         $statement = $this->pdo->prepare(
-            'INSERT INTO contacts (name, email) VALUES (:name, :email)'
+            'INSERT INTO contacts (nom, prenom,  email) VALUES (:nom, :prenom, :email)'
         );
-        $statement->execute(['name' => $name, 'email' => $email]);
+        $statement->execute(['nom' => $name, 'prenom' => $prenom, 'email' => $email]);
         return (int) $this->pdo->lastInsertId();
     }
 
-    public function update(int $id, string $name, string $email): int
+    public function update(int $id, string $name, string $prenom,  string $email): int
     {
         $statement = $this->pdo->prepare(
-            'UPDATE contacts SET name = :name, email = :email WHERE id = :id'
+            'UPDATE contacts SET nom = :nom, prenom = :prenom, email = :email WHERE id = :id'
         );
-        $statement->execute(['id' => $id, 'name' => $name, 'email' => $email]);
+        $statement->execute(['id' => $id, 'nom' => $name, 'prenom' => $prenom, 'email' => $email]);
         return $statement->rowCount();
     }
     public function delete(int $id): int
